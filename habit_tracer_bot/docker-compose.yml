@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    command: sh -c "alembic upgrade head && uvicorn app.controllers.main:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - .env
+    volumes:
+      - .:/project
+    working_dir: /project
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  bot:
+    build: .
+    command: python -m app.views.main
+    env_file:
+      - .env
+    volumes:
+      - .:/project
+    working_dir: /project
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  notifier:
+    build: .
+    command: python -m app.notifier.main
+    env_file:
+      - .env
+    volumes:
+      - .:/project
+    working_dir: /project
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

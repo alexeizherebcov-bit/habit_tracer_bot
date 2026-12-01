@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "habit-tracker-bot"
+version = "0.1.0"
+description = "Чат-бот для трекинга привычек"
+authors = ["alexey"]
+readme = "README.md"
+packages = [{include = "app"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.165.0"
+uvicorn = {extras = ["standard"], version = "^0.55.0"}
+sqlalchemy = "^2.1.9"
+alembic = "^1.20.1"
+psycopg2-binary = "^2.9.13"
+pytelegrambotapi = "^4.37.1"
+PyJWT = "^2.15.1"
+bcrypt = "^5.0.0"
+apscheduler = "^3.11.3"
+requests = "^2.34.2"
+python-dotenv = "^1.2.4"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
